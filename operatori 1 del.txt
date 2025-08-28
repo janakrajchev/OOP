@@ -1,0 +1,230 @@
+#include <iostream>
+
+using namespace std;
+
+enum FileType
+{
+    TXT,
+    PDF,
+    DOCX,
+    XSLX,
+    JPEG
+};
+
+class File
+{
+private:
+    char *fileName;
+    FileType type;
+    float size;
+    char *owner;
+    int *viewsPerDay;
+    int numDays;
+    int numCharsPerDay[100];
+public:
+    File()
+    {
+        this->fileName = new char[0];
+        this->owner = new char[0];
+        this->numDays = 0;
+        this->viewsPerDay = new int[0];
+    }
+    
+    File(char *fileName,FileType type, float size,char *owner, int *viewsPerDay,int numDays)
+    {
+        this->fileName = new char [strlen(fileName)+1];
+        strcpy(this->fileName,fileName);
+        this->type = type;
+        this->size = size;
+        this->owner = new char [strlen(owner)+1];
+        strcpy(this->owner,owner);
+        this->numDays = numDays;
+        this->viewsPerDay = new int[numDays];
+        for(int i=0;i<numDays;i++)
+        {
+            this->viewsPerDay[i] = viewsPerDay[i];
+        }
+        if(numDays<100)
+        {
+            for(int i=0;i<numDays;i++)
+            {
+                this->numCharsPerDay[i] = numCharsPerDay[i];
+            }
+        }
+        
+    }
+    File(const File &f)
+    {
+        this->fileName = new char [strlen(f.fileName)+1];
+        strcpy(this->fileName,f.fileName);
+        this->type = f.type;
+        this->size = f.size;
+        this->owner = new char [strlen(f.owner)+1];
+        strcpy(this->owner,f.owner);
+        this->numDays = f.numDays;
+        this->viewsPerDay = new int[f.numDays];
+        for(int i=0;i<f.numDays;i++)
+        {
+            this->viewsPerDay[i] = f.viewsPerDay[i];
+        }
+        if(numDays<100)
+        {
+            for(int i=0;i<f.numDays;i++)
+            {
+                this->numCharsPerDay[i] = f.numCharsPerDay[i];
+            }
+        }
+    }
+    float getSize()
+    {
+        return size;
+    }
+    char* getFileName()
+    {
+        return fileName;
+    }
+    
+    bool operator== (const File &f)
+    {
+        return strcmp(this->fileName,f.fileName)==0 && strcmp(this->owner,f.owner)==0 && this->type==f.type;
+    }
+    bool operator > (const File &f)
+    {
+        return this->size > f.size;
+    }
+    bool operator <=(int size)
+    {
+        return this->size<=size;
+    }
+    void setViewsPerDay(int *viewsPerDay, int numDays)
+    {
+        delete []viewsPerDay;
+        this->numDays = numDays;
+        this->viewsPerDay = new int [numDays];
+        for(int i=0;i<numDays;i++)
+        {
+            this->viewsPerDay[i] = viewsPerDay[i];
+        }
+    }
+    File& operator= (const File &f)
+    {
+        if(this!=&f)
+        {
+            delete []fileName;
+            delete []owner;
+            delete []viewsPerDay;
+            this->fileName = new char [strlen(f.fileName)+1];
+            strcpy(this->fileName,f.fileName);
+            this->type = f.type;
+            this->size = f.size;
+            this->owner = new char [strlen(f.owner)+1];
+            strcpy(this->owner,f.owner);
+            this->numDays = f.numDays;
+            this->viewsPerDay = new int[f.numDays];
+            for(int i=0;i<f.numDays;i++)
+            {
+                this->viewsPerDay[i] = f.viewsPerDay[i];
+            }
+            if(numDays<100)
+            {
+                for(int i=0;i<f.numDays;i++)
+                {
+                    this->numCharsPerDay[i] = f.numCharsPerDay[i];
+                }
+            }
+        }
+        return *this;
+    }
+    ~File()
+    {
+        delete []fileName;
+        delete []owner;
+        delete []viewsPerDay;
+    }
+};
+
+class Directory
+{
+private:
+    char name[50];
+    File *f;
+    int n;//numFiles
+public:
+    Directory()
+    {
+        this->n=0;
+        this->f = new File[n];
+    }
+    Directory(char *name,File *f,int n)
+    {
+        strcpy(this->name,name);
+        this->n = n;
+        this->f = new File[n];
+        for(int i=0;i<n;i++)
+        {
+            this->f[i] = f[i];
+        }
+    }
+    Directory(const Directory &d)
+    {
+        strcpy(this->name,d.name);
+        this->n = d.n;
+        this->f = new File[d.n];
+        for(int i=0;i<d.n;i++)
+        {
+            this->f[i] = d.f[i];
+        }
+    }
+    Directory& operator=(const Directory &d)
+    {
+        if(this!=&d)
+        {
+            delete []f;
+            strcpy(this->name,d.name);
+            this->n = d.n;
+            this->f = new File[d.n];
+            for(int i=0;i<d.n;i++)
+            {
+                this->f[i] = d.f[i];
+            }
+        }
+        return *this;
+    }
+    float totalSize()
+    {
+        float suma=0;
+        for(int i=0;i<n;i++)
+        {
+            suma+=f[i].getSize();
+        }
+        return suma;
+    }
+    bool operator>(Directory &d)
+    {
+        return this->totalSize() > d.totalSize();
+    }
+    ~Directory()
+    {
+        delete []f;
+    }
+};
+
+
+int main()
+{
+    File f1;
+    File f2;
+    if(f1>f2)
+    {
+        cout<<"File-ot: "<<f1.getFileName() <<" e pogolem od File-ot "<<f2.getFileName()<<endl;
+    }
+    
+    if(f1<=3)
+    {
+        cout<<"Dozvolen e upload!"<<endl;
+    }
+//    Directory d("FINKI");
+//    d+=f1;
+//    d+=f2;
+//    d+=f3;
+}
